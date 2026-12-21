@@ -13,7 +13,7 @@ use RuntimeException;
  * Wire (two length-prefixed frames per message, plus a startup handshake):
  *
  *     <- handshake : {"phord":"ready"} | {"phord":"boot_error","error":...}
- *     -> frame 1   : JSON header  {method, uri, headers}
+ *     -> frame 1   : JSON header  {method, uri, headers, server}
  *     -> frame 2   : raw request body bytes
  *     <- frame 1   : JSON header  {status, headers}
  *     <- frame 2   : raw response body bytes

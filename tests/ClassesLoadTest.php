@@ -18,6 +18,7 @@ class ClassesLoadTest extends TestCase
         $this->assertTrue(class_exists(\Phord\Channel::class));
         $this->assertTrue(class_exists(\Phord\Cache::class));
         $this->assertTrue(class_exists(\Phord\Worker\Connection::class));
+        $this->assertTrue(class_exists(\Phord\Worker\ServerParams::class));
         $this->assertTrue(class_exists(\Phord\Queue\Client::class));
         $this->assertTrue(class_exists(\Phord\Queue\WorkerConnection::class));
         $this->assertTrue(class_exists(\Phord\Process\PhordProcess::class));
