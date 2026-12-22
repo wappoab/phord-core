@@ -28,7 +28,16 @@ class QueueWorkerConnectionTest extends TestCase
     {
         $this->conn->sendReady();
         $this->assertSame(
-            ['phord' => 'ready', 'role' => 'queue-worker'],
+            ['phord' => 'ready', 'role' => 'queue-worker', 'capabilities' => []],
+            json_decode(Frame::read($this->elixir), true)
+        );
+    }
+
+    public function test_ready_handshake_advertises_capabilities(): void
+    {
+        $this->conn->sendReady(['fail']);
+        $this->assertSame(
+            ['phord' => 'ready', 'role' => 'queue-worker', 'capabilities' => ['fail']],
             json_decode(Frame::read($this->elixir), true)
         );
     }
@@ -42,6 +51,39 @@ class QueueWorkerConnectionTest extends TestCase
         $this->assertSame('job-1', $job['job_id']);
         $this->assertSame('default', $job['queue']);
         $this->assertSame('opaque-payload', $job['payload']);
+        $this->assertSame('run', $job['action']);
+    }
+
+    public function test_read_job_carries_a_fail_instruction(): void
+    {
+        Frame::write($this->elixir, json_encode([
+            'action' => 'fail',
+            'job_id' => 'job-9',
+            'queue' => 'default',
+            'attempts' => 3,
+            'reason' => 'exception',
+            'error' => 'kaboom',
+            'error_class' => 'RuntimeException',
+        ]));
+        Frame::write($this->elixir, 'opaque-payload');
+
+        $job = $this->conn->readJob();
+        $this->assertSame('fail', $job['action']);
+        $this->assertSame('job-9', $job['job_id']);
+        $this->assertSame(3, $job['attempts']);
+        $this->assertSame('exception', $job['reason']);
+        $this->assertSame('kaboom', $job['error']);
+        $this->assertSame('RuntimeException', $job['error_class']);
+        $this->assertSame('opaque-payload', $job['payload']);
+    }
+
+    public function test_write_fail_result(): void
+    {
+        $this->conn->writeFailResult('job-9', 'failed() threw');
+        $this->assertSame(
+            ['job_id' => 'job-9', 'outcome' => 'fail_handled', 'error' => 'failed() threw', 'state' => 'ready'],
+            json_decode(Frame::read($this->elixir), true)
+        );
     }
 
     public function test_terminate_signals_stop(): void
