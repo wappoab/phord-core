@@ -63,7 +63,12 @@ class Channel
             }
 
             if (isset($msg['error'])) {
-                throw new RuntimeException('Phord channel error: ' . ($msg['error']['message'] ?? 'unknown'));
+                // The JSON-RPC code becomes the exception code, so a caller can
+                // tell a transient "database busy" (-32001) from other failures.
+                throw new RuntimeException(
+                    'Phord channel error: ' . ($msg['error']['message'] ?? 'unknown'),
+                    (int) ($msg['error']['code'] ?? 0)
+                );
             }
 
             return $msg['result'] ?? null;
