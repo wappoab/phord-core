@@ -32,7 +32,8 @@ class Env
         return self::read('PHORD_MODE') ?? 'unknown';
     }
 
-    private static function read(string $key): ?string
+    /** A raw value from getenv(), else $_SERVER; null when unset or empty. */
+    public static function read(string $key): ?string
     {
         $v = getenv($key);
         if ($v === false || $v === '') {
